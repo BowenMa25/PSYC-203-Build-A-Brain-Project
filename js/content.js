@@ -66,8 +66,8 @@ const PARTS = {
     how: `<p>The middle pedal keeps ringing <strong>only the notes you are holding at the moment you
       press it</strong>, and everything played afterward fades normally.</p>
       <p>This is attention choosing a few things and keeping them <strong>active in working memory</strong>
-      while everything else passes by. Working memory only holds about four items at a time, so the meter
-      below warns you if you try to hold more.</p>`,
+      while everything else passes by. Working memory only holds about <strong>7 ± 2 chunks</strong>
+      (Miller, 1956), so the meter below warns you if you try to hold more.</p>`,
     listen: 'Catch a chord and keep it',
     demo: 'sostenuto',
     pedal: 'sostenuto',

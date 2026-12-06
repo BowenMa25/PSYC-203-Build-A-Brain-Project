@@ -687,8 +687,10 @@ function updateCounts() {
   const focus = engine.sostenutoSet.size;
   let activeCount = 0;
   for (let m = MIDI_LOW; m <= MIDI_HIGH; m++) if (engine.level[m] > 0.1) activeCount++;
-  let txt = `<b>${activeCount}</b> ringing · <b class="${focus > 4 ? 'over' : ''}">${focus}</b> held in focus`;
-  if (focus > 4) txt += ' <em>(more than ~4: real working memory would start dropping items)</em>';
+  // working-memory span: Miller's (1956) "magical number 7 ± 2" chunks
+  const SPAN = 7;
+  let txt = `<b>${activeCount}</b> ringing · <b class="${focus > SPAN ? 'over' : ''}">${focus}</b> held in focus`;
+  if (focus > SPAN) txt += ' <em>(more than 7 ± 2: real working memory would start dropping items)</em>';
   if (txt !== lastCountText) { $('#focusCount').innerHTML = txt; lastCountText = txt; }
 }
 
