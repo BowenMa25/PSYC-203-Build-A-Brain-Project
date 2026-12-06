@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build-A-Brain: Grand Piano</title>
+  <meta name="description" content="An interactive 3D grand piano that models how attention and memory work together. PSYC 203 Build-a-Brain project.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Noto+Music&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="explorer">
+  <header class="topbar">
+    <a class="brand" href="index.html">Build-A-Brain<span class="brand-sep">:</span> <em>Grand Piano</em></a>
+    <nav>
+      <button id="navTour" type="button">Guided Tour</button>
+      <button id="navExplore" type="button" class="active">Explore</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+    <canvas id="scene" aria-label="Interactive 3D grand piano"></canvas>
+    <div id="tooltip" hidden></div>
+    <div id="loading">Tuning the piano…</div>
+
+    <aside id="partList" class="panel left">
+      <div class="list-head">
+        <h2>The Parts</h2>
+        <button class="collapse" id="collapseList" type="button">Hide</button>
+      </div>
+      <p class="hint">Choose a part here, or click it on the piano.</p>
+      <ol id="parts"></ol>
+      <div class="legend">
+        <span class="tag tag-attention">Attention</span>
+        <span class="tag tag-memory">Memory</span>
+        <span class="tag tag-both">Attention &amp; Memory</span>
+      </div>
+    </aside>
+
+    <aside id="card" class="panel right" hidden aria-live="polite"></aside>
+
+    <div id="caption" hidden></div>
+    <div id="spotlight" hidden aria-live="assertive"></div>
+
+    <section id="dock" aria-label="Piano controls">
+      <div class="pedal-group">
+        <div class="dock-label">Pedals</div>
+        <div class="pedals">
+          <button class="pedal-btn" data-pedal="unaCorda" type="button" aria-pressed="false"><span class="k">1</span>Una corda<small>tune out</small></button>
+          <button class="pedal-btn" data-pedal="sostenuto" type="button" aria-pressed="false"><span class="k">2</span>Sostenuto<small>hold in mind</small></button>
+          <button class="pedal-btn" data-pedal="sustain" type="button" aria-pressed="false"><span class="k">3</span>Sustain<small>no filter</small></button>
+        </div>
+        <div class="pedal-extra">
+          <button id="lidBtn" class="small-btn" type="button">Lid open</button>
+          <button id="resetView" class="small-btn" type="button" title="Return the camera to the starting view">⟲ Reset view</button>
+        </div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-head">
+          <span class="dock-label">What’s still ringing (in memory)</span>
+          <span id="focusCount"></span>
+        </div>
+        <canvas id="meter" height="64"></canvas>
+        <div class="meter-legend">
+          <span><i style="background:#d9a945"></i>held in focus</span>
+          <span><i style="background:#efe3c8"></i>key held</span>
+          <span><i style="background:#8fb5d9"></i>unfiltered</span>
+          <span><i style="background:#a995c9"></i>tuned out</span>
+          <span><i style="background:#e0664f"></i>broke through</span>
+          <span><i style="background:#6b5f52"></i>fading</span>
+        </div>
+      </div>
+      <div class="keys-help">
+        <div class="dock-label">Play</div>
+        <p><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> … <kbd>;</kbd> notes<br>
+        <kbd>Z</kbd> <kbd>X</kbd> octave <span id="octave">C4</span><br>
+        <kbd>Space</kbd> hold sustain</p>
+      </div>
+    </section>
+
+    <div id="intro" class="overlay">
+      <div class="intro-card">
+        <p class="eyebrow">PSYC 203 · Build-a-Brain</p>
+        <h1>Build-A-Brain<span class="brand-sep">:</span><br><em>Grand Piano</em></h1>
+        <div class="ornament" aria-hidden="true">❦</div>
+        <p class="lede">How <strong>attention</strong> decides what we remember, and how <strong>memory</strong>
+          tells attention where to listen, shown on a grand piano.</p>
+        <div class="intro-actions">
+          <button id="startTour" class="btn primary" type="button" disabled>Begin the guided tour</button>
+          <button id="startExplore" class="btn" type="button" disabled>Explore freely</button>
+        </div>
+        <p class="fine">The tour takes about 6 minutes, at your own pace · Sound on, headphones recommended · Drag to turn the piano</p>
+      </div>
+    </div>
+  </main>
+
+  <noscript><p class="noscript">This project needs JavaScript to show the 3D piano.</p></noscript>
+
+  <!-- Plain scripts (these also work when index.html is opened straight from disk) -->
+  <script src="js/content.js"></script>
+  <script src="js/piano.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+  <!-- Load the Three.js 3D library from the web, then start the app -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    window.THREE = THREE;
+    GM.start(THREE, OrbitControls, RoomEnvironment);
+    GM.started = true;
+  </script>
+  <script>
+    // If the 3D library can't load (e.g. no internet), say so instead of hanging.
+    setTimeout(function () {
+      if (window.GM && GM.started) return;
+      var l = document.getElementById('loading');
+      if (l) l.textContent = 'The 3D piano could not load. Check your internet connection and refresh.';
+    }, 12000);
+  </script>
+</body>
+</html>
